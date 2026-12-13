@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which way? French route practice</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; background: #f7f4ee; color: #241e1a; font: 1.05rem/1.5 system-ui, sans-serif }
+main { max-width: 42rem; margin: auto; padding: 1.25rem }
+h1 { line-height: 1.15 }
+section { background: white; border: 1px solid #d5c9bc; border-radius: 1rem; padding: 1rem; margin-block: 1rem }
+button { display: block; width: 100%; text-align: left; font: inherit; padding: .7rem 1rem; margin-block: .5rem; color: inherit; background: #fff9f3; border: 1px solid #a76b55; border-radius: .5rem }
+[hidden] { display: none !important }
+button:not(:disabled) { cursor: pointer }
+button:not(:disabled):hover { background: #fce8df }
+:focus-visible { outline: 3px solid #7e2f22; outline-offset: 3px }
+.answer { border-inline-start: .25rem solid #7e2f22; padding-inline-start: .75rem }
+a { color: #792b1c }
+</style>
+</head>
+<body>
+<main>
+<noscript><p>Enable JavaScript to answer the route questions. The crossroads list and partner instructions are available below.</p></noscript>
+<h1>Which way? French route practice</h1>
+<p>Read the destination and choose the French reply that matches the route. You are giving directions to a stranger.</p>
+<section aria-labelledby="map-title">
+<h2 id="map-title">At the crossroads</h2>
+<ul>
+<li>Left: the bakery</li>
+<li>Straight ahead: the train station</li>
+<li>Right: the pharmacy</li>
+</ul>
+</section>
+<section aria-labelledby="question">
+<p id="progress"></p>
+<h2 id="question" lang="fr" tabindex="-1"></h2>
+<div id="choices"></div>
+<p class="answer" id="feedback" role="status"></p>
+<button id="next" hidden>Next question</button>
+</section>
+<section>
+<h2>Try it aloud</h2>
+<p>Use the map to ask a partner where to go. Then start from a different crossroads and switch roles.</p>
+<p><a href="https://getparle.app/blog/ask-for-directions-in-french-pronunciation/#hear-the-question-and-three-different-replies">Hear a model question and three different replies</a> (optional Parle lesson, from this game's author).</p>
+</section>
+</main>
+<script>
+const routes = [
+  { place: "la gare", instruction: "Allez tout droit.", translation: "Go straight ahead." },
+  { place: "la boulangerie", instruction: "Tournez à gauche.", translation: "Turn left." },
+  { place: "la pharmacie", instruction: "Tournez à droite.", translation: "Turn right." }
+];
+const order = [[1, 0, 2], [1, 2, 0], [0, 1, 2]];
+const question = document.querySelector("#question");
+const progress = document.querySelector("#progress");
+const choices = document.querySelector("#choices");
+const feedback = document.querySelector("#feedback");
+const next = document.querySelector("#next");
+let round = 0;
+let firstTryScore = 0;
+let attempts = 0;
+
+function showRound() {
+  const route = routes[round];
+  attempts = 0;
+  progress.textContent = `Question ${round + 1} of ${routes.length}`;
+  question.textContent = `Excusez-moi, où est ${route.place} ?`;
+  choices.replaceChildren();
+  feedback.textContent = "";
+  next.hidden = true;
+
+  for (const choiceIndex of order[round]) {
+    const choice = document.createElement("button");
+    choice.lang = "fr";
+    choice.textContent = routes[choiceIndex].instruction;
+    choice.addEventListener("click", () => {
+      attempts += 1;
+      if (choiceIndex !== round) {
+        feedback.textContent = "Try again. Check which side of the crossroads matches the destination.";
+        return;
+      }
+
+      if (attempts === 1) firstTryScore += 1;
+      feedback.textContent = `Correct. ${route.translation}`;
+      for (const button of choices.children) button.disabled = true;
+      next.textContent = round + 1 === routes.length ? "See results" : "Next question";
+      next.hidden = false;
+      next.focus();
+    });
+    choices.append(choice);
+  }
+}
+
+next.addEventListener("click", () => {
+  if (round === routes.length) {
+    round = 0;
+    firstTryScore = 0;
+    showRound();
+  } else {
+    round += 1;
+    if (round < routes.length) {
+      showRound();
+    } else {
+      question.textContent = "Practice complete";
+      progress.textContent = "";
+      choices.replaceChildren();
+      feedback.textContent = `${firstTryScore} of ${routes.length} routes on the first try.`;
+      next.textContent = "Play again";
+    }
+  }
+  question.lang = round < routes.length ? "fr" : "en";
+  question.focus();
+});
+showRound();
+</script>
+</body>
+</html>
